@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'myouitwice2010@gmail.com' && request.auth.token.email_verified == true;
+    }
+    function secretCode() {
+      return get(/databases/$(db)/documents/private/secret).data.code;
+    }
+    function isGuest() {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/guestSessions/$(request.auth.uid))
+        && exists(/databases/$(db)/documents/private/secret)
+        && get(/databases/$(db)/documents/guestSessions/$(request.auth.uid)).data.code == secretCode();
+    }
+    function hiddenFor(col) {
+      return exists(/databases/$(db)/documents/app/visibility)
+        && get(/databases/$(db)/documents/app/visibility).data.get(col, false) == true;
+    }
+    match /private/{d} {
+      allow read, write: if isAdmin();
+    }
+    match /guestSessions/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && exists(/databases/$(db)/documents/private/secret)
+        && request.resource.data.code == secretCode()
+        && request.resource.data.keys().hasOnly(['code', 'at']);
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+    match /app/{d} {
+      allow read: if isAdmin() || isGuest();
+      allow write: if isAdmin();
+    }
+    match /{col}/{id} {
+      allow read: if isAdmin() || (isGuest()
+        && col in ['vocab', 'errors', 'essays', 'scores', 'readings', 'days', 'attempts']
+        && !hiddenFor(col));
+      allow write: if isAdmin();
+    }
+  }
+}

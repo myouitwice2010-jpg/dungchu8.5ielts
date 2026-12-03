@@ -1,0 +1,17 @@
+{
+ "name": "dungchu8.5ielts",
+ "short_name": "dungchu8.5",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F5F9FF",
+ "theme_color": "#6FA8F5",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
