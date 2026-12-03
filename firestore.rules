@@ -2,9 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function isAdmin() {
-      return request.auth != null && (
-        (request.auth.token.email == 'myouitwice2010@gmail.com' && request.auth.token.email_verified == true)
-        || (request.auth.token.email == 'dungchu8.5@dungchu85.app' && request.auth.token.firebase.sign_in_provider == 'password'));
+      return request.auth != null && request.auth.uid in ['1fnlJQSiOfWHKRIB7pY8KhMOjDb2', 'DHV2fVhUDzVTP70Ape4VVJrlXwm2'];
     }
     function secretCode() {
       return get(/databases/$(db)/documents/private/secret).data.code;

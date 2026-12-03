@@ -9,7 +9,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--pri:#6FA8F5;--acc:#FFB3C7;--card:#fff;--text:#263046;--muted:#6B7690;--bg:color-mix(in srgb,var(--pri) 8%,#fff);--line:color-mix(in srgb,var(--pri) 20%,#fff);--soft:color-mix(in srgb,var(--pri) 14%,var(--card));--ok:#2FAF7E;--bad:#EC5B70;--warn:#F5A623;--r:20px;--shadow:0 6px 22px color-mix(in srgb,var(--pri) 16%,transparent)}
 body.dark{--card:#1E2330;--text:#E8ECF5;--muted:#9AA3B5;--bg:#141821;--line:#2E3547;--soft:color-mix(in srgb,var(--pri) 20%,#1E2330);--shadow:0 6px 22px rgba(0,0,0,.35)}
@@ -231,7 +235,7 @@ details summary{cursor:pointer}
 <div id="toast" role="status"></div>
 <script type="module">
 /* ===== CẤU HÌNH ===== */
-const CONFIG={adminUser:"dungchu8.5",adminLoginEmail:"dungchu8.5@dungchu85.app",adminEmail:"myouitwice2010@gmail.com",firebase:{"apiKey": "AIzaSyBV6cuDMPayVF4ma324Jm19t5EzLqBdwlc", "authDomain": "dungchu8-5ielts.firebaseapp.com", "projectId": "dungchu8-5ielts", "storageBucket": "dungchu8-5ielts.firebasestorage.app", "messagingSenderId": "264449782516", "appId": "1:264449782516:web:1aa8c6630fb63cbd11a4a1"}};
+const CONFIG={adminUids:["1fnlJQSiOfWHKRIB7pY8KhMOjDb2","DHV2fVhUDzVTP70Ape4VVJrlXwm2"],adminUser:"dungchu8.5",adminLoginEmail:"dungchu8.5@dungchu85.app",adminEmail:"myouitwice2010@gmail.com",firebase:{"apiKey": "AIzaSyBV6cuDMPayVF4ma324Jm19t5EzLqBdwlc", "authDomain": "dungchu8-5ielts.firebaseapp.com", "projectId": "dungchu8-5ielts", "storageBucket": "dungchu8-5ielts.firebasestorage.app", "messagingSenderId": "264449782516", "appId": "1:264449782516:web:1aa8c6630fb63cbd11a4a1"}};
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -396,7 +400,7 @@ async function startData(role){
 }
 async function handleUser(u){
  if(!u){stopSubs();resetState();document.body.classList.remove('guest');showGate();return}
- if(!u.isAnonymous){const em=(u.email||'').toLowerCase();if((em===CONFIG.adminEmail.toLowerCase()&&u.emailVerified!==false)||em===CONFIG.adminLoginEmail)return startData('admin');await F.signOut(AUTH);return showGate('Tài khoản '+(u.email||'này')+' không phải admin.')}
+ if(!u.isAnonymous){if((CONFIG.adminUids||[]).includes(u.uid))return startData('admin');await F.signOut(AUTH);return showGate('Tài khoản '+(u.email||'này')+' không phải admin.')}
  try{await F.getDoc(F.doc(FS,'app/visibility'));startData('guest')}catch(e){await F.signOut(AUTH);showGate('Passcode đã đổi hoặc phiên khách hết hạn. Nhập lại passcode nhé.')}
 }
 function gateMsg(m){const el=$('#g-msg');if(el)el.textContent=m}
@@ -404,17 +408,17 @@ function hideGate(){$('#gate').classList.remove('on')}
 function showGate(msg='',loading=false){const g=$('#gate');g.classList.add('on');
  g.innerHTML=`<div class="gbox"><div class="peng">${peng(mascotAcc())}</div><h1>dungchu8.5ielts</h1><p class="muted" style="margin:2px 0 14px">Road to 8.5 🐧</p>${loading?`<p><b>${esc(msg||'Đang kết nối…')}</b></p>`:`
  <form id="g-admin" style="text-align:left"><label class="f" style="margin-top:0">🔐 Admin</label><input id="g-user" placeholder="Tài khoản" autocomplete="username" autocapitalize="off"><input id="g-pass" class="mt" type="password" placeholder="Mật khẩu" autocomplete="current-password" style="margin-top:8px"><button class="btn" type="submit">Đăng nhập admin</button></form>
- <div class="row tiny" style="justify-content:space-between;margin-top:6px"><a href="#" data-act="gcreate" style="color:var(--muted)">Lần đầu? Tạo tài khoản admin</a><a href="#" data-act="gadmin" style="color:var(--muted)">Đăng nhập bằng Google</a></div>
+ <div class="tiny" style="text-align:right;margin-top:6px"><a href="#" data-act="gadmin" style="color:var(--muted)">hoặc đăng nhập admin bằng Google</a></div>
  <div class="gsep">hoặc vào xem với tư cách khách</div>
  <form id="g-guest"><input id="g-code" type="password" placeholder="Nhập passcode khách" autocomplete="off"><button class="btn ghost" type="submit">👀 Vào xem</button></form>
  <p id="g-msg" class="tiny" style="color:var(--bad);min-height:1em">${esc(msg)}</p>`}</div>`;
  const f=$('#g-guest');if(f)f.addEventListener('submit',e=>{e.preventDefault();guestLogin($('#g-code').value.trim())});const fa=$('#g-admin');if(fa)fa.addEventListener('submit',e=>{e.preventDefault();pwLogin(false)});
 }
 async function adminLogin(){gateMsg('');try{await F.signInWithPopup(AUTH,new F.GoogleAuthProvider())}catch(e){if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')gateMsg('Đăng nhập không thành công: '+(e.code||e.message))}}
-const adminPw=p=>'dc85#'+p+'#ielts';
+const adminPw=p=>String(p)+'@dc85';
 async function pwLogin(create){const u=($('#g-user')?.value||'').trim().toLowerCase(),p=$('#g-pass')?.value||'';if(!u||!p)return gateMsg('Nhập tài khoản và mật khẩu');if(u!==CONFIG.adminUser)return gateMsg('Sai tài khoản hoặc mật khẩu.');gateMsg(create?'Đang tạo tài khoản…':'Đang đăng nhập…');
  try{if(create)await F.createUserWithEmailAndPassword(AUTH,CONFIG.adminLoginEmail,adminPw(p));else await F.signInWithEmailAndPassword(AUTH,CONFIG.adminLoginEmail,adminPw(p))}
- catch(e){const c=e.code||'';gateMsg(c==='auth/email-already-in-use'?'Tài khoản đã được tạo rồi, bấm Đăng nhập admin.':/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Sai tài khoản hoặc mật khẩu. Nếu đây là lần đầu, bấm “Tạo tài khoản admin”.':c==='auth/too-many-requests'?'Thử sai nhiều quá, đợi vài phút rồi thử lại.':c==='auth/operation-not-allowed'?'Chưa bật đăng nhập bằng mật khẩu trong Firebase.':'Lỗi: '+(c||e.message))}}
+ catch(e){const c=e.code||'';gateMsg(c==='auth/email-already-in-use'?'Tài khoản đã được tạo rồi, bấm Đăng nhập admin.':/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Sai tài khoản hoặc mật khẩu.':c==='auth/too-many-requests'?'Thử sai nhiều quá, đợi vài phút rồi thử lại.':c==='auth/operation-not-allowed'?'Chưa bật đăng nhập bằng mật khẩu trong Firebase.':'Lỗi: '+(c||e.message))}}
 async function guestLogin(code){if(!code)return gateMsg('Nhập passcode trước đã');gateMsg('Đang kiểm tra…');guestLoggingIn=true;
  try{const c=await F.signInAnonymously(AUTH);
   try{await F.setDoc(F.doc(FS,'guestSessions/'+c.user.uid),{code,at:Date.now()})}catch(e){await F.signOut(AUTH);guestLoggingIn=false;showGate(e.code==='permission-denied'?'Passcode không đúng.':'Lỗi: '+e.code);return}
@@ -849,6 +853,24 @@ async function compressAudio(file,log){await loadScript('https://cdnjs.cloudflar
  const end=enc.flush();if(end.length)out.push(new Uint8Array(end));return new Blob(out,{type:'audio/mpeg'})}
 async function audioPart(file,log){if(file.size<=14e6)return {inlineData:{mimeType:mimeOf(file),data:await b64(file)}};log&&log('Audio lớn, đang nén để AI nghe được…');const bl=await compressAudio(file,log);if(bl.size>14e6)throw new Error('Audio quá dài, hãy tách thành từng Part.');return {inlineData:{mimeType:'audio/mpeg',data:await b64(bl)}}}
 
+
+/* ---------- Kho đề: đồng bộ file lên cloud (Firestore, cắt mảnh ≤ 900 KB) ---------- */
+const CHUNK=900*1024;
+async function cloudPutFile(testId,kind,file,log){const fid=uid(),buf=new Uint8Array(await file.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/CHUNK));
+ for(let i=0;i<n;i++){log&&log(`Đang đồng bộ “${file.name}” lên cloud ${Math.round(i/n*100)}%…`);await F.setDoc(F.doc(FS,'fileChunks/'+fid+'_'+i),{f:fid,i,b:F.Bytes.fromUint8Array(buf.subarray(i*CHUNK,(i+1)*CHUNK))})}
+ const meta={id:fid,name:file.name,type:mimeOf(file),size:file.size,n};await F.setDoc(F.doc(FS,'files/'+fid),{...meta,testId,kind,created:Date.now()});return meta}
+async function cloudGetFile(m,log){const parts=[];for(let i=0;i<m.n;i++){log&&log(`Đang tải “${m.name}” từ cloud ${Math.round(i/m.n*100)}%…`);const d=await F.getDoc(F.doc(FS,'fileChunks/'+m.id+'_'+i));if(!d.exists())throw new Error('Thiếu dữ liệu file '+m.name+' trên cloud');parts.push(d.data().b.toUint8Array())}return new File(parts,m.name,{type:m.type})}
+async function cloudDelFile(m){for(let i=0;i<(m.n||0);i++)await F.deleteDoc(F.doc(FS,'fileChunks/'+m.id+'_'+i)).catch(()=>{});await F.deleteDoc(F.doc(FS,'files/'+m.id)).catch(()=>{})}
+async function getTestFiles(id,log){const local=await IDB.get('t-'+id),t=S.tests[id],cf=t&&t.cloud;if(!cf||ST.mode!=='db'||!F)return local;
+ const out={paper:[],audio:[],key:[],pages:(local&&local.pages)||t.pages||'',keyPages:(local&&local.keyPages)||t.keyPages||''};let dl=false;
+ for(const k of ['paper','audio','key']){const ms=cf[k]||[],lf=(local&&local[k])||[];if(!ms.length||(lf.length===ms.length&&lf.every((f,i)=>f.name===ms[i].name&&f.size===ms[i].size))){out[k]=lf;continue}for(const m of ms)out[k].push(await cloudGetFile(m,log));dl=true}
+ if(dl)await IDB.put('t-'+id,out).catch(()=>{});return out}
+async function syncFiles(id,files,kinds){if(ST.mode!=='db'||!F)return;const log=m=>{UI.t.log=m;const el=$('#scanlog');if(el)el.textContent=m};UI.t.syncing=id;if(UI.route==='de-thi'&&!UI.busy)renderView();
+ try{const cloud={...((S.tests[id]||{}).cloud||{})};for(const k of kinds){for(const m of (cloud[k]||[]))await cloudDelFile(m);cloud[k]=[];for(const f of (files[k]||[]))cloud[k].push(await cloudPutFile(id,k,f,log))}putTest(id,{cloud});toast('Đã đồng bộ file lên cloud ☁️')}
+ catch(e){toast('Đồng bộ file lỗi: '+((e&&(e.code||e.message))||e))}UI.t.syncing=null;UI.t.log='';if(UI.route==='de-thi'&&!UI.busy)renderView()}
+const cloudSize=()=>Object.values(S.tests).reduce((a,t)=>a+['paper','audio','key'].reduce((b,k)=>b+((t.cloud||{})[k]||[]).reduce((c,m)=>c+(m.size||0),0),0),0);
+const fmtMB=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
+
 /* ---------- Kho đề: AI quét ---------- */
 const GTYPES=['TFNG','YNNG','MCQ','MULTI','MATCH','GAP'];
 function extractPrompt(skill){return `You are digitising an IELTS Academic ${skill==='L'?'Listening':'Reading'} test from the attached file(s) (scanned pages, photos, PDF or text) for a private computer-based practice interface used only by the book's owner. Transcribe faithfully.
@@ -883,9 +905,8 @@ const secNumbers=s=>s.groups.flatMap(g=>g.questions.map(q=>q.n));
 const allNums=d=>d.sections.flatMap(secNumbers);
 function cleanAnswers(r){const o={};const a=(r&&r.answers)||r||{};Object.entries(a).forEach(([k,v])=>{const n=parseInt(k);if(!n)return;if(typeof v!=='object'||!v)v={a:v};o[n]={a:String(v.a??v.answer??''),alt:(Array.isArray(v.alt)?v.alt:[]).map(String),ex:String(v.explain_vi??v.ex??'')}});return o}
 function putTest(id,patch){const t=S.tests[id];if(t)put('tests',id,{...t,...patch})}
-async function scanTest(id){const t=S.tests[id];if(!t||UI.t.scanning)return;const sm=await getSample();if(!sm)return toast(NOAI);
- const files=await IDB.get('t-'+id);if(!files||!(files.paper||[]).length)return toast('Máy này không có file đề. Gắn lại file đề ở mục bên dưới.');
- const log=m=>{UI.t.log=m;const el=$('#scanlog');if(el)el.textContent=m};UI.t.scanning=id;putTest(id,{status:'scanning',error:''});if(UI.route==='de-thi'&&!UI.busy)renderView();
+async function scanTest(id){const t=S.tests[id];if(!t||UI.t.scanning||UI.t.syncing)return;const sm=await getSample();if(!sm)return toast(NOAI);
+ const log=m=>{UI.t.log=m;const el=$('#scanlog');if(el)el.textContent=m};let files;try{files=await getTestFiles(id,log)}catch(e){return toast(String(e.message||e))}if(!files||!(files.paper||[]).length)return toast('Chưa có file đề. Gắn file đề ở mục bên dưới.');UI.t.scanning=id;putTest(id,{status:'scanning',error:''});if(UI.route==='de-thi'&&!UI.busy)renderView();
  try{log('Đang chuẩn bị file đề…');const paper=await filesToParts(files.paper,files.pages,log);if(!paper.length)throw new Error('File đề không đọc được. Dùng PDF, ảnh, Word hoặc txt.');
   log('AI đang đọc đề… thường mất 30–120 giây');const data=cleanTest(await sm.json(extractPrompt(t.skill),{parts:paper}),t.skill);const nums=allNums(data);
   log(`Đã đọc ${nums.length} câu. Đang làm đáp án và giải thích…`);let answers={};const keys=files.key||[];
@@ -919,7 +940,7 @@ VIEWS['de-thi']=function(){const T=UI.t;if(T.mode==='add'&&ST.canWrite)return vT
 function bestOf(id){const a=Object.values(S.attempts).filter(x=>x.testId===id);return a.length?a.reduce((m,x)=>x.correct>m.correct?x:m,a[0]):null}
 function vTList(){const ts=Object.entries(S.tests).sort((a,b)=>(b[1].created||0)-(a[1].created||0));const at=Object.entries(S.attempts).sort((a,b)=>(b[1].created||0)-(a[1].created||0));
  const st={new:'⏳ Chờ quét',scanning:'🔎 Đang quét',ready:'✅ Sẵn sàng',error:'⚠️ Lỗi'};
- return `${ST.canWrite?`<div class="card mb"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Kho đề của bạn</h2><p class="muted tiny" style="margin:4px 0 0">Tải đề Cambridge, đề vol… dạng PDF, ảnh chụp, Word, txt và audio. AI quét đề, làm đáp án kèm giải thích, rồi bạn làm bài trên giao diện giống thi máy.</p></div><button class="btn" data-act="tadd">➕ Thêm đề</button></div></div>
+ return `${ST.canWrite?`<div class="card mb"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Kho đề của bạn</h2><p class="muted tiny" style="margin:4px 0 0">Tải đề Cambridge, đề vol… dạng PDF, ảnh chụp, Word, txt và audio. AI quét đề, làm đáp án kèm giải thích, rồi bạn làm bài trên giao diện giống thi máy. ☁️ Đã dùng ${fmtMB(cloudSize())} / 1 GB.</p></div><button class="btn" data-act="tadd">➕ Thêm đề</button></div></div>
  <div class="card mb list">${ts.length?ts.map(([id,t])=>{const b=bestOf(id);return `<div class="it"><span class="chip">${t.skill==='L'?'🎧':'📖'} ${SKN[t.skill]}</span><div style="flex:1;min-width:0"><b>${esc(t.name)}</b><div class="muted tiny">${st[t.status]||''}${t.total?' · '+t.total+' câu':''}${b?` · cao nhất ${b.correct}/${b.total} (band ${b.band})`:''}</div></div>${t.status==='ready'?`<button class="btn sm" data-act="texam" data-id="${esc(id)}">▶ Làm</button>`:''}<button class="btn sm ghost" data-act="topen" data-id="${esc(id)}">Chi tiết</button></div>`}).join(''):'<p class="muted" style="margin:0">Chưa có đề nào. Bấm “Thêm đề” để tải đề đầu tiên.</p>'}</div>`:''}
  <div class="card"><h2>Kết quả làm đề</h2>${at.length?`<table class="t"><tr><th>Ngày</th><th>Đề</th><th>Điểm</th><th>Band</th><th>Giờ</th>${ST.canWrite?'<th></th>':''}</tr>${at.slice(0,30).map(([id,a])=>`<tr><td>${fmtFull(a.date).slice(0,5)}</td><td>${a.skill==='L'?'🎧':'📖'} ${esc(a.name)}</td><td><b>${a.correct}/${a.total}</b></td><td>${a.band}</td><td>${fmtClock(a.secs||0)}</td>${ST.canWrite?`<td><button class="btn sm ghost" data-act="tattv" data-id="${esc(id)}">Xem</button></td>`:''}</tr>`).join('')}</table>`:'<p class="muted" style="margin:0">Chưa làm đề nào.</p>'}</div>`}
 function vTAdd(){return `<div class="row mb"><button class="btn ghost sm" data-act="tlist">← Kho đề</button></div><div class="grid g2"><div class="card"><h2>Thêm đề mới</h2>
@@ -931,16 +952,16 @@ function vTAdd(){return `<div class="row mb"><button class="btn ghost sm" data-a
  <label class="f">Đáp án / transcript (không bắt buộc)</label><input id="t-key" type="file" multiple>
  <label class="f">Khoảng trang đáp án trong PDF (nếu có)</label><input id="t-keypages" placeholder="vd: 120-123">
  <div class="row mt"><button class="btn" data-act="tsave">💾 Lưu & quét bằng AI</button></div></div>
- <div class="card"><h2>Lưu ý</h2><ul><li><b>File để trên máy này</b> (trong trình duyệt), không đưa lên mạng, nên không lộ đề và không tốn phí. Đề đã quét (chữ, câu hỏi, đáp án) thì lưu cloud.</li><li>Có file đáp án thì AI dùng đúng đáp án gốc. Không có thì AI tự giải Reading, còn Listening thì AI nghe audio để làm.</li><li>Listening: tách mỗi Part một file audio thì AI nghe chính xác hơn.</li><li>Ảnh chụp nên thẳng, rõ chữ. PDF cả cuốn thì nhập khoảng trang.</li><li>Khách không bao giờ thấy đề, chỉ thấy kết quả (nếu bạn cho xem).</li></ul></div></div>`}
+ <div class="card"><h2>Lưu ý</h2><ul><li><b>File được đồng bộ lên cloud</b> (Firebase của bạn, cắt thành mảnh nhỏ), mở ở máy nào cũng có. Chỉ tài khoản admin đọc được, khách không bao giờ thấy.</li><li>Gói miễn phí có 1 GB. Một đề Listening đủ audio khoảng 30–60 MB.</li><li>Có file đáp án thì AI dùng đúng đáp án gốc. Không có thì AI tự giải Reading, còn Listening thì AI nghe audio để làm.</li><li>Listening: tách mỗi Part một file audio thì AI nghe chính xác hơn.</li><li>Ảnh chụp nên thẳng, rõ chữ. PDF cả cuốn thì nhập khoảng trang.</li><li>Khách không bao giờ thấy đề, chỉ thấy kết quả (nếu bạn cho xem).</li></ul></div></div>`}
 function vTDetail(id){const t=S.tests[id],T=UI.t,at=Object.entries(S.attempts).filter(([,a])=>a.testId===id).sort((a,b)=>(b[1].created||0)-(a[1].created||0));
- UI.after=async()=>{const f=await IDB.get('t-'+id);const el=$('#tfiles');if(!el)return;const n=k=>((f&&f[k])||[]).length;el.innerHTML=f?`📁 Trên máy này: ${n('paper')} file đề${t.skill==='L'?`, ${n('audio')} file audio`:''}${n('key')?`, ${n('key')} file đáp án`:''}`:'⚠️ Máy này chưa có file của đề. Gắn file bên dưới để quét lại hoặc nghe audio.'};
- const scanning=T.scanning===id;
+ UI.after=()=>{const el=$('#tfiles');if(!el)return;const c=t.cloud||{},n=k=>(c[k]||[]).length,sz=['paper','audio','key'].reduce((a,k)=>a+(c[k]||[]).reduce((b,m)=>b+(m.size||0),0),0);el.innerHTML=(n('paper')+n('audio')+n('key'))?`☁️ Đã đồng bộ cloud: ${n('paper')} file đề${t.skill==='L'?`, ${n('audio')} file audio`:''}${n('key')?`, ${n('key')} file đáp án`:''} (${fmtMB(sz)}). Mở ở máy nào cũng dùng được.`:'⚠️ Đề này chưa có file trên cloud. Gắn file ở mục bên phải.'};
+ const scanning=T.scanning===id||T.syncing===id;
  return `<div class="row mb"><button class="btn ghost sm" data-act="tlist">← Kho đề</button></div>
  <div class="grid g2"><div class="card"><h2>${t.skill==='L'?'🎧':'📖'} ${esc(t.name)}</h2><p class="muted tiny" style="margin-top:0">${SKN[t.skill]} · ${t.total||'?'} câu${t.scannedAt?' · quét lúc '+new Date(t.scannedAt).toLocaleString('vi-VN'):''}</p><p id="tfiles" class="tiny"></p>
- ${scanning?`<div class="loading"><div class="peng">${peng('pen')}</div><b id="scanlog">${esc(T.log||'Đang quét…')}</b><span class="muted tiny">Đừng đóng trang trong lúc quét.</span></div>`:''}
+ ${scanning?`<div class="loading"><div class="peng">${peng('pen')}</div><b id="scanlog">${esc(T.log||(T.syncing===id?'Đang đồng bộ file…':'Đang quét…'))}</b><span class="muted tiny">Đừng đóng trang trong lúc quét.</span></div>`:''}
  ${t.status==='scanning'&&!scanning?'<div class="card" style="border-color:var(--warn);box-shadow:none">⚠️ Lần quét trước bị gián đoạn. Bấm quét lại.</div>':''}${t.error?`<div class="card" style="border-color:var(--warn);box-shadow:none">⚠️ ${esc(t.error)}</div>`:''}
  <div class="row mt">${t.status==='ready'?`<button class="btn" data-act="texam" data-id="${esc(id)}">▶ Làm bài (giao diện thi)</button>`:''}${!scanning?`<button class="btn ghost" data-act="tscan" data-id="${esc(id)}">🔎 ${t.status==='ready'?'Quét lại':'Quét bằng AI'}</button>`:''}<button class="btn ghost" data-act="tdel" data-id="${esc(id)}">🗑 Xóa</button></div></div>
- <div class="card"><h2>Gắn / đổi file</h2><p class="muted tiny" style="margin-top:0">Dùng khi làm trên máy khác, hoặc muốn thêm audio, đáp án.</p><label class="f">File đề</label><input type="file" multiple data-chg="tattach" data-k="paper" data-id="${esc(id)}"><label class="f">Khoảng trang đề</label><input data-chg="tpages" data-k="pages" data-id="${esc(id)}" placeholder="vd: 20-35">${t.skill==='L'?`<label class="f">Audio</label><input type="file" multiple accept="audio/*,.mp3,.m4a,.wav" data-chg="tattach" data-k="audio" data-id="${esc(id)}">`:''}<label class="f">Đáp án / transcript</label><input type="file" multiple data-chg="tattach" data-k="key" data-id="${esc(id)}"><label class="f">Khoảng trang đáp án</label><input data-chg="tpages" data-k="keyPages" data-id="${esc(id)}" placeholder="vd: 120-123"></div></div>
+ <div class="card"><h2>Gắn / đổi file</h2><p class="muted tiny" style="margin-top:0">Thêm hoặc thay audio, đáp án, file đề. File mới tự đồng bộ lên cloud.</p><label class="f">File đề</label><input type="file" multiple data-chg="tattach" data-k="paper" data-id="${esc(id)}"><label class="f">Khoảng trang đề</label><input data-chg="tpages" data-k="pages" data-id="${esc(id)}" placeholder="vd: 20-35">${t.skill==='L'?`<label class="f">Audio</label><input type="file" multiple accept="audio/*,.mp3,.m4a,.wav" data-chg="tattach" data-k="audio" data-id="${esc(id)}">`:''}<label class="f">Đáp án / transcript</label><input type="file" multiple data-chg="tattach" data-k="key" data-id="${esc(id)}"><label class="f">Khoảng trang đáp án</label><input data-chg="tpages" data-k="keyPages" data-id="${esc(id)}" placeholder="vd: 120-123"></div></div>
  ${t.status==='ready'?vTKey(id):''}
  ${at.length?`<div class="card mt"><h2>Các lần làm</h2><table class="t"><tr><th>Ngày</th><th>Điểm</th><th>Band</th><th>Giờ</th><th></th></tr>${at.map(([aid,a])=>`<tr><td>${fmtFull(a.date)}</td><td><b>${a.correct}/${a.total}</b></td><td>${a.band}</td><td>${fmtClock(a.secs||0)}</td><td><button class="btn sm ghost" data-act="tattv" data-id="${esc(aid)}">Xem</button></td></tr>`).join('')}</table></div>`:''}`}
 function vTKey(id){const t=S.tests[id],ed=UI.t.keyEdit;
@@ -959,7 +980,7 @@ function fmtPassage(t){const ps=String(t||'').split(/\n\s*\n/).filter(p=>p.trim(
 /* ---------- Giao diện thi ---------- */
 function examRange(s){const n=secNumbers(s);return n.length?`${Math.min(...n)}–${Math.max(...n)}`:''}
 async function startExam(id){const t=S.tests[id];if(!t||t.status!=='ready')return toast('Đề chưa quét xong');let audios=[];
- if(t.skill==='L'){const f=await IDB.get('t-'+id);audios=(f&&f.audio)||[];if(!audios.length){UI.t={...UI.t,mode:'detail',id};renderView();return toast('Máy này chưa có audio của đề. Gắn audio ở mục “Gắn / đổi file”.')}}
+ if(t.skill==='L'){let f=null;try{toast('Đang chuẩn bị audio…');f=await getTestFiles(id,m=>toast(m))}catch(e){return toast(String(e.message||e))}audios=(f&&f.audio)||[];if(!audios.length){UI.t={...UI.t,mode:'detail',id};renderView();return toast('Đề này chưa có audio. Gắn audio ở mục “Gắn / đổi file”.')}}
  let saved=null;try{saved=JSON.parse(localStorage.getItem('xans-'+id)||'null')}catch(e){}
  UI.x={id,t,mode:'exam',sec:0,cur:null,ans:(saved&&saved.ans)||{},multi:(saved&&saved.multi)||{},hl:{},start:0,audios,urls:audios.map(a=>URL.createObjectURL(a)),ai:0,phase:'intro',vol:1};
  UI.busy=true;document.body.style.overflow='hidden';renderExam()}
@@ -1037,16 +1058,16 @@ const XACT={
   if(!name)return toast('Đặt tên cho đề');if(!paper.length)return toast('Chọn file đề bài');if(skill==='L'&&!audio.length&&!key.length)return toast('Listening cần audio hoặc file đáp án');
   const id=uid();try{await IDB.put('t-'+id,{paper,audio,key,pages:$('#t-pages').value.trim(),keyPages:$('#t-keypages').value.trim()})}catch(e){return toast('Không lưu được file trên máy (bộ nhớ trình duyệt đầy?)')}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  put('tests',id,{name,skill,status:'new',created:Date.now(),files:{paper:paper.map(f=>f.name),audio:audio.map(f=>f.name),key:key.map(f=>f.name)}});UI.t={...UI.t,mode:'detail',id};renderView();scanTest(id)},
- async tdel(el){const id=el.dataset.id;if(!(await ask('Xóa đề này và file trên máy? Kết quả các lần làm vẫn giữ.','Xóa')))return;del('tests',id);IDB.del('t-'+id);UI.t={...UI.t,mode:'list'};renderView()},
+  const pages=$('#t-pages').value.trim(),keyPages=$('#t-keypages').value.trim();put('tests',id,{name,skill,status:'new',created:Date.now(),pages,keyPages,files:{paper:paper.map(f=>f.name),audio:audio.map(f=>f.name),key:key.map(f=>f.name)}});UI.t={...UI.t,mode:'detail',id};renderView();await syncFiles(id,{paper,audio,key},['paper','audio','key']);scanTest(id)},
+ async tdel(el){const id=el.dataset.id;if(!(await ask('Xóa đề này và file trên máy? Kết quả các lần làm vẫn giữ.','Xóa')))return;const cf=(S.tests[id]||{}).cloud||{};del('tests',id);IDB.del('t-'+id);if(ST.mode==='db')['paper','audio','key'].forEach(k=>(cf[k]||[]).forEach(m=>cloudDelFile(m)));UI.t={...UI.t,mode:'list'};renderView()},
  tkeyedit(){UI.t.keyEdit=!UI.t.keyEdit;renderView()},
  tkeysave(el){const id=el.dataset.id,t=S.tests[id],a={...(t.answers||{})};$$('[data-key]').forEach(i=>{const n=i.dataset.key,v=i.value.split('/').map(s=>s.trim()).filter(Boolean);a[n]={...(a[n]||{ex:''}),a:v[0]||'',alt:v.slice(1)}});putTest(id,{answers:a});UI.t.keyEdit=false;toast('Đã lưu đáp án');renderView()},
  tattv(el){const a=S.attempts[el.dataset.id];if(!a)return;UI.t={...UI.t,mode:'result',result:a};renderView();window.scrollTo(0,0)}
 };
 const XCHG={
  tskill(el){const b=$('#t-audiobox');if(b)b.style.display=el.value==='L'?'':'none'},
- async tattach(el){const id=el.dataset.id,k=el.dataset.k;let fs=[...el.files];if(!fs.length)return;if(k==='audio')fs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const cur=(await IDB.get('t-'+id))||{paper:[],audio:[],key:[]};cur[k]=fs;await IDB.put('t-'+id,cur);toast('Đã gắn '+fs.length+' file');renderView()},
- async tpages(el){const id=el.dataset.id,cur=(await IDB.get('t-'+id))||{paper:[],audio:[],key:[]};cur[el.dataset.k]=el.value.trim();await IDB.put('t-'+id,cur);toast('Đã lưu khoảng trang')}
+ async tattach(el){const id=el.dataset.id,k=el.dataset.k;let fs=[...el.files];if(!fs.length)return;if(k==='audio')fs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const cur=(await IDB.get('t-'+id))||{paper:[],audio:[],key:[]};cur[k]=fs;await IDB.put('t-'+id,cur);toast('Đã gắn '+fs.length+' file');renderView();await syncFiles(id,{[k]:fs},[k])},
+ async tpages(el){const id=el.dataset.id,cur=(await IDB.get('t-'+id))||{paper:[],audio:[],key:[]};cur[el.dataset.k]=el.value.trim();await IDB.put('t-'+id,cur);putTest(id,{[el.dataset.k]:el.value.trim()});toast('Đã lưu khoảng trang')}
 };
 
 const VISKEYS=[['essays','✍️ Bài Writing'],['errors','🩹 Sổ lỗi'],['vocab','📚 Flashcard từ vựng'],['readings','📖 Bài Reading AI'],['attempts','🎧 Kết quả Kho đề'],['scores','📈 Điểm số & tiến độ'],['days','🔥 Nhật ký học (streak, giờ học)']];
@@ -1062,7 +1083,7 @@ VIEWS['cai-dat']=function(){const s=S.settings;const opts=[...Array(9)].map((_,i
  <div class="card mt"><h2>🐧 Logo</h2><div class="row">${LOGOS.map(([k,n])=>`<button class="logoopt ${s.logo===k?'on':''}" data-act="logo" data-k="${k}">${peng(k)}${n}</button>`).join('')}${s.logoImg?`<button class="logoopt ${s.logo==='img'?'on':''}" data-act="logo" data-k="img"><img src="${/^data:image\//.test(s.logoImg)?s.logoImg:''}" alt="">Ảnh của bạn</button>`:''}</div><label class="f">Tải ảnh logo riêng</label><input type="file" accept="image/png,image/jpeg,image/webp" data-chg="logoup"></div>
  <div class="card mt"><h2>✨ Câu manifest</h2><div class="list">${s.manifests.map((m,i)=>`<div class="it"><div style="flex:1"><b>${esc(m.en)}</b><div class="muted tiny">${esc(m.vi)}</div></div><button class="btn sm ghost" data-act="mfdel" data-i="${i}" aria-label="Xóa">🗑</button></div>`).join('')}</div><div class="grid g2 mt"><input id="mf-en" placeholder="Câu tiếng Anh"><input id="mf-vi" placeholder="Nghĩa / câu tiếng Việt"></div><div class="row mt"><button class="btn" data-act="mfadd">Thêm câu</button><button class="btn ghost" data-act="mfreset">Về bộ mặc định</button></div></div>
  <div class="grid g2 mt"><div class="card"><h2>💻 Cài thành app</h2><ul><li><b>Máy tính (Chrome/Edge):</b> bấm biểu tượng cài đặt ở thanh địa chỉ, hoặc menu ⋮ → “Cast, save and share” → “Install page as app”.</li><li><b>iPhone (Safari):</b> nút Chia sẻ → “Thêm vào MH chính”.</li><li><b>Android (Chrome):</b> menu ⋮ → “Thêm vào màn hình chính”.</li></ul></div>
- <div class="card"><h2>💾 Dữ liệu</h2><p class="tiny">Nơi lưu: <b>${db?'Firebase (cloud), đồng bộ mọi thiết bị':'trình duyệt này (bản xem thử)'}</b>. File đề và audio luôn nằm trên máy đã tải lên.</p><div class="row"><button class="btn ghost" data-act="export">📋 Sao chép toàn bộ dữ liệu</button>${db?'<button class="btn ghost" data-act="logout">🚪 Đăng xuất</button>':''}</div>
+ <div class="card"><h2>💾 Dữ liệu</h2><p class="tiny">Nơi lưu: <b>${db?'Firebase (cloud), đồng bộ mọi thiết bị':'trình duyệt này (bản xem thử)'}</b>. File đề và audio cũng đồng bộ lên cloud (chỉ admin xem được).</p><div class="row"><button class="btn ghost" data-act="export">📋 Sao chép toàn bộ dữ liệu</button>${db?'<button class="btn ghost" data-act="logout">🚪 Đăng xuất</button>':''}</div>
  <label class="f">Nhập dữ liệu (dán JSON đã sao chép, vd từ bản web cũ)</label><textarea id="imp" rows="3" placeholder='{"vocab":{...},"essays":{...}}'></textarea><div class="row mt"><button class="btn ghost" data-act="import">⬆️ Nhập</button></div></div></div>`;
 };
 
